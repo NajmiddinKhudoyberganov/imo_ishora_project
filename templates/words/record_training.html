@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Trening yozish — {{ category.name }}{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="card" style="text-align:center; padding:40px;">
+    <p style="font-size:18px; margin-bottom:20px;">{{ error }}</p>
+    <a href="{% url 'category_list' %}" class="btn">← Orqaga</a>
+</div>
+{% else %}
+
+<div style="max-width:640px; margin:0 auto;">
+
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:28px;">
+        <a href="{% url 'category_list' %}" class="btn btn-outline">← Orqaga</a>
+        <h1 style="font-size:20px; font-weight:700; margin:0;">📹 Trening yozish</h1>
+    </div>
+
+    <div class="card" style="margin-bottom:20px; text-align:center;">
+        <p style="color:var(--muted); font-size:14px; margin-bottom:12px;">Joriy so'z:</p>
+        <h2 id="wordDisplay" style="font-size:32px; font-weight:900; margin-bottom:0;">—</h2>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+        <video id="preview" autoplay muted playsinline
+            style="width:100%; border-radius:12px; background:#000; min-height:280px; display:block;"></video>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+        <button id="startBtn" class="btn" onclick="startCamera()">📷 Kamerani yoqish</button>
+        <button id="recordBtn" class="btn" onclick="toggleRecord()" disabled
+            style="background:#dc2626; color:#fff;">⏺ Yozishni boshlash</button>
+        <button id="nextBtn" class="btn btn-outline" onclick="nextWord()">➡ Keyingi so'z</button>
+    </div>
+
+    <div id="statusMsg" class="card" style="text-align:center; display:none; padding:16px;">
+        <p id="statusText" style="margin:0; font-weight:700;"></p>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+        <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">So'zlar ro'yxati:</h3>
+        <div id="wordList"></div>
+    </div>
+
+</div>
+
+<script>
+const words = {{ words_json|safe }};
+let currentIndex = 0;
+let stream = null;
+let mediaRecorder = null;
+let chunks = [];
+let isRecording = false;
+let savedWords = {};
+
+function showWord(index) {
+    const w = words[index];
+    document.getElementById('wordDisplay').textContent = w.text;
+    renderWordList();
+}
+
+function renderWordList() {
+    const el = document.getElementById('wordList');
+    el.innerHTML = words.map((w, i) => `
+        <div onclick="jumpTo(${i})" style="
+            padding:10px 14px;
+            border-radius:10px;
+            margin-bottom:6px;
+            cursor:pointer;
+            font-weight:${i === currentIndex ? '700' : '400'};
+            background:${i === currentIndex ? 'var(--btn-bg)' : 'transparent'};
+            color:${i === currentIndex ? 'var(--btn-text)' : 'var(--text)'};
+            border: 1px solid var(--card-border);
+            display:flex; justify-content:space-between; align-items:center;
+        ">
+            <span>${w.text}</span>
+            <span>${savedWords[w.id] ? '✅' : ''}</span>
+        </div>
+    `).join('');
+}
+
+function jumpTo(index) {
+    currentIndex = index;
+    showWord(index);
+}
+
+function nextWord() {
+    if (currentIndex < words.length - 1) {
+        currentIndex++;
+        showWord(currentIndex);
+    } else {
+        showStatus("Barcha so'zlar tugadi! 🎉", '#16a34a');
+    }
+}
+
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        document.getElementById('preview').srcObject = stream;
+        document.getElementById('startBtn').disabled = true;
+        document.getElementById('recordBtn').disabled = false;
+        showStatus("Kamera tayyor. Yozishni boshlang!", '#16a34a');
+    } catch(e) {
+        showStatus("Kamera ruxsati berilmadi!", '#dc2626');
+    }
+}
+
+function toggleRecord() {
+    if (!isRecording) {
+        startRecording();
+    } else {
+        stopRecording();
+    }
+}
+
+function startRecording() {
+    chunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onstop = saveVideo;
+    mediaRecorder.start();
+    isRecording = true;
+    document.getElementById('recordBtn').textContent = '⏹ To\'xtatish';
+    document.getElementById('recordBtn').style.background = '#ea580c';
+    showStatus("Yozilmoqda... Imo-ishorani bajaring.", '#ea580c');
+}
+
+function stopRecording() {
+    mediaRecorder.stop();
+    isRecording = false;
+    document.getElementById('recordBtn').textContent = '⏺ Yozishni boshlash';
+    document.getElementById('recordBtn').style.background = '#dc2626';
+    showStatus("Saqlanmoqda...", '#888');
+}
+
+async function saveVideo() {
+    const word = words[currentIndex];
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const formData = new FormData();
+    formData.append('video', blob, `${word.text}.webm`);
+
+    const csrfToken = '{{ csrf_token }}';
+
+    try {
+        const res = await fetch(`/record/save/${word.id}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData,
+        });
+        const data = await res.json();
+        if (data.ok) {
+            savedWords[word.id] = true;
+            showStatus(`✅ "${word.text}" saqlandi!`, '#16a34a');
+            renderWordList();
+            setTimeout(nextWord, 1500);
+        } else {
+            showStatus("Xato! Qayta urinib ko'ring.", '#dc2626');
+        }
+    } catch(e) {
+        showStatus("Tarmoq xatosi!", '#dc2626');
+    }
+}
+
+function showStatus(msg, color) {
+    const el = document.getElementById('statusMsg');
+    document.getElementById('statusText').textContent = msg;
+    document.getElementById('statusText').style.color = color;
+    el.style.display = 'block';
+}
+
+showWord(0);
+</script>
+
+{% endif %}
+{% endblock %}

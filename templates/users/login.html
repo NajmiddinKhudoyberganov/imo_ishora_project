@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Kirish{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+
+    <div class="auth-icon"></div>
+    <h1>Kirish</h1>
+    <p class="auth-subtitle">Akkauntingizga kiring</p>
+
+    {% if form.errors %}
+    <div class="auth-error">Username yoki parol noto'g'ri!</div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+
+      <div class="input-group">
+        <label>Username</label>
+        {{ form.username }}
+      </div>
+
+      <div class="input-group">
+        <label>Parol</label>
+        <div class="password-wrapper">
+          {{ form.password }}
+          <span class="toggle-eye" onclick="togglePassword(this)">👁</span>
+        </div>
+      </div>
+
+      <button type="submit" class="auth-btn">Kirish</button>
+    </form>
+
+    <p class="auth-link">
+      Akkauntingiz yo'qmi?
+      <a href="{% url 'register' %}">Ro'yxatdan o'tish</a>
+    </p>
+
+  </div>
+</div>
+
+<style>
+.auth-page {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 24px;
+  padding: 40px 36px;
+  text-align: center;
+}
+
+.auth-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.auth-box h1 {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.auth-subtitle {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+
+.auth-error {
+  background: #ff6b6b22;
+  border: 1px solid #ff6b6b;
+  color: #ff6b6b;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid #444;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-group input:focus {
+  border-color: #888;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 48px;
+}
+
+.toggle-eye {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  opacity: 0.7;
+  user-select: none;
+}
+
+.toggle-eye:hover { opacity: 1; }
+
+.auth-btn {
+  margin-top: 6px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.auth-btn:hover { opacity: 0.88; }
+
+.auth-link {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.auth-link a {
+  text-decoration: underline;
+  color: var(--text);
+}
+</style>
+
+<script>
+function togglePassword(el) {
+  const input = el.previousElementSibling;
+  input.type = input.type === 'password' ? 'text' : 'password';
+  el.textContent = input.type === 'password' ? '👁' : '🙈';
+}
+</script>
+{% endblock %}

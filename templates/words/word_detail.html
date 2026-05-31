@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ word.word_text }}{% endblock %}
+
+{% block content %}
+
+<div class="detail-wrapper">
+    <div class="detail-container">
+
+        <div class="word-header">
+            <a href="{% url 'word_list' word.category.id %}" class="back-btn">← Orqaga</a>
+            <span class="counter">{{ current_index }} / {{ total_in_category }}</span>
+        </div>
+
+        <div class="main-card">
+
+            <div class="word-title-block">
+                <span class="category-tag">{{ word.category.name }}</span>
+                <h1 class="word-title">{{ word.word_text }}</h1>
+            </div>
+
+            {% if word.sign_video %}
+            <div class="video-block">
+                <video id="signVideo" controls playsinline>
+                    <source src="{{ word.sign_video.url }}" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="speed-row">
+                <span class="speed-label">Tezlik:</span>
+                <div class="speed-btns">
+                    <button onclick="setSpeed(0.5, this)">0.5x</button>
+                    <button onclick="setSpeed(1, this)" class="active">1x</button>
+                    <button onclick="setSpeed(1.5, this)">1.5x</button>
+                    <button onclick="setSpeed(2, this)">2x</button>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-video">
+                <p>Video mavjud emas</p>
+            </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+            {% if is_learned %}
+
+            <div class="learn-btn learned">
+                <span class="btn-text">O'rganildi!</span>
+            </div>
+
+            <div style="width:100%;">
+                <button class="practice-open-btn" id="practiceBtn" onclick="openCamera()">
+                    Mashq qilish
+                </button>
+                <div id="cameraArea" style="display:none;">
+                    <div class="camera-wrap">
+                        <video id="cameraVideo" autoplay playsinline muted></video>
+                        <canvas id="cameraCanvas"></canvas>
+                        <div class="camera-overlay" id="cameraOverlay">
+                            <div class="overlay-icon"> </div>
+                            <div class="overlay-text">Imo-ishora qiling</div>
+                        </div>
+                    </div>
+                    <div class="practice-progress-wrap">
+                        <div class="practice-progress-bar" id="practiceBar"></div>
+                    </div>
+                    <button class="close-camera-btn" onclick="closeCamera()">Yopish</button>
+                </div>
+            </div>
+
+            {% else %}
+
+            <button id="learn-btn" class="learn-btn disabled-btn" disabled>
+                <span class="btn-text">Videoni tomosha qiling...</span>
+            </button>
+
+            <div id="practiceBlock" style="display:none; width:100%;">
+                <button class="practice-open-btn" id="practiceBtn" onclick="openCamera()">
+                    Mashq qilish
+                </button>
+                <div id="cameraArea" style="display:none;">
+                    <div class="camera-wrap">
+                        <video id="cameraVideo" autoplay playsinline muted></video>
+                        <canvas id="cameraCanvas"></canvas>
+                        <div class="camera-overlay" id="cameraOverlay">
+                            <div class="overlay-icon"> </div>
+                            <div class="overlay-text">Imo-ishora qiling</div>
+                        </div>
+                    </div>
+                    <div class="practice-progress-wrap">
+                        <div class="practice-progress-bar" id="practiceBar"></div>
+                    </div>
+                    <button class="close-camera-btn" onclick="closeCamera()">Yopish</button>
+                </div>
+            </div>
+
+            {% endif %}
+            {% else %}
+            <a href="{% url 'login' %}" class="learn-btn login-prompt">
+                Kirish — progressni saqlash uchun
+            </a>
+            {% endif %}
+
+        </div>
+
+        <div class="nav-row">
+            {% if prev_word %}
+            <a href="{% url 'word_detail' prev_word.id %}" class="nav-btn">
+                <span class="nav-arrow">←</span>
+                <span class="nav-word">{{ prev_word.word_text }}</span>
+            </a>
+            {% else %}
+            <div class="nav-btn disabled">
+                <span class="nav-arrow">←</span>
+                <span class="nav-word">Birinchi so'z</span>
+            </div>
+            {% endif %}
+
+            {% if next_word %}
+            <a href="{% url 'word_detail' next_word.id %}" class="nav-btn right">
+                <span class="nav-word">{{ next_word.word_text }}</span>
+                <span class="nav-arrow">→</span>
+            </a>
+            {% else %}
+            <div class="nav-btn right disabled">
+                <span class="nav-word">Oxirgi so'z</span>
+                <span class="nav-arrow">→</span>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+.detail-wrapper { display: flex; justify-content: center; padding: 10px 0 40px; }
+.detail-container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+.word-header { display: flex; justify-content: space-between; align-items: center; }
+.back-btn { padding: 8px 16px; border-radius: 10px; background: var(--btn-bg); color: var(--btn-text); font-size: 14px; font-weight: 600; transition: opacity 0.2s; }
+.back-btn:hover { opacity: 0.75; }
+.counter { font-size: 14px; color: var(--muted); font-weight: 600; background: var(--card-bg); border: 1px solid var(--card-border); padding: 6px 14px; border-radius: 20px; }
+.main-card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 22px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.word-title-block { text-align: center; }
+.category-tag { display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 20px; background: var(--btn-bg); color: var(--btn-text); margin-bottom: 10px; opacity: 0.7; }
+.word-title { font-size: 42px; font-weight: 800; letter-spacing: -1px; }
+.video-block { width: 100%; border-radius: 16px; overflow: hidden; background: #000; }
+.video-block video { width: 100%; max-height: 320px; display: block; }
+.speed-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+.speed-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.speed-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.speed-btns button { padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 2px solid var(--card-border); background: transparent; color: var(--text); cursor: pointer; transition: 0.15s; }
+.speed-btns button.active, .speed-btns button:hover { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
+.learn-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: #16a34a; color: white; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s; text-decoration: none; font-family: inherit; }
+.learn-btn.learned { background: #14532d; cursor: default; }
+.learn-btn.disabled-btn { background: var(--card-border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
+.learn-btn.login-prompt { background: #1d4ed8; }
+.learn-btn:not(.disabled-btn):not(.learned):hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-text { font-size: 15px; }
+.no-video { text-align: center; padding: 40px 20px; color: var(--muted); }
+.practice-open-btn { width: 100%; padding: 13px; border-radius: 14px; border: 2px solid var(--card-border); background: transparent; color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s; font-family: inherit; }
+.practice-open-btn:hover { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
+#cameraArea { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.camera-wrap { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; border-radius: 14px; overflow: hidden; }
+.camera-wrap video, .camera-wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.camera-wrap canvas { z-index: 2; }
+.camera-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; gap: 10px; pointer-events: none; transition: opacity 0.3s, background 0.3s; }
+.overlay-icon { font-size: 52px; }
+.overlay-text { font-size: 15px; font-weight: 600; color: white; background: rgba(0,0,0,0.55); padding: 6px 18px; border-radius: 20px; backdrop-filter: blur(4px); }
+.practice-progress-wrap { width: 100%; height: 10px; background: var(--card-border); border-radius: 99px; overflow: hidden; }
+.practice-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width 0.2s ease-in-out, background 0.4s;
+}
+.close-camera-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--card-border); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; font-family: inherit; transition: 0.15s; width: 100%; }
+.close-camera-btn:hover { color: var(--text); }
+.nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nav-btn { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 14px; font-size: 14px; font-weight: 600; transition: 0.2s; overflow: hidden; color: var(--text); }
+.nav-btn:hover:not(.disabled) { background: var(--btn-bg); color: var(--btn-text); transform: translateY(-2px); }
+.nav-btn.right { justify-content: flex-end; text-align: right; }
+.nav-btn.disabled { opacity: 0.35; cursor: default; }
+.nav-arrow { font-size: 18px; flex-shrink: 0; }
+.nav-word { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+
+<script>
+const TARGET_DATA = {{ landmarks_data|safe }};
+
+function setSpeed(speed, btn) {
+    const video = document.getElementById("signVideo");
+    if (video) video.playbackRate = speed;
+    document.querySelectorAll('.speed-btns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+{% if not is_learned and user.is_authenticated and word.sign_video %}
+const signVideo = document.getElementById('signVideo');
+const learnBtn = document.getElementById('learn-btn');
+signVideo.addEventListener('ended', function() {
+    learnBtn.disabled = false;
+    learnBtn.classList.remove('disabled-btn');
+    learnBtn.innerHTML = '<span class="btn-text">O\'rganildi deb belgilash</span>';
+    learnBtn.onclick = function() { markLearned({{ word.id }}); };
+    document.getElementById('practiceBlock').style.display = 'block';
+});
+{% endif %}
+
+function markLearned(wordId) {
+    fetch(`/word/${wordId}/learn/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(res => res.json())
+    .then(data => {
+        const btn = document.getElementById('learn-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('learned');
+            btn.classList.remove('disabled-btn');
+            btn.innerHTML = '<span class="btn-text">O\'rganildi!</span>';
+        }
+        closeCameraOnly();
+    });
+}
+
+let cameraStream = null;
+let handsModel = null;
+let animFrame = null;
+const FILL_DURATION = 2000;
+
+function openCamera() {
+    document.getElementById('practiceBtn').style.display = 'none';
+    document.getElementById('cameraArea').style.display = 'flex';
+    startCamera();
+}
+
+function resetOverlay() {
+    const overlay = document.getElementById('cameraOverlay');
+    if (overlay) {
+        overlay.style.background = '';
+        overlay.style.opacity = '1';
+        overlay.querySelector('.overlay-icon').textContent = ' ';
+        overlay.querySelector('.overlay-text').textContent = 'Imo-ishora qiling';
+    }
+}
+
+function closeCameraOnly() {
+    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    if (handsModel) { handsModel.close(); handsModel = null; }
+    const area = document.getElementById('cameraArea');
+    if (area) area.style.display = 'none';
+    const btn = document.getElementById('practiceBtn');
+    if (btn) btn.style.display = 'block';
+    const bar = document.getElementById('practiceBar');
+    if (bar) { bar.style.width = '0%'; bar.style.background = ''; }
+    resetOverlay();
+}
+
+function closeCamera() { closeCameraOnly(); }
+
+async function startCamera() {
+    const videoEl = document.getElementById('cameraVideo');
+    const overlay = document.getElementById('cameraOverlay');
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 640, height: 480, facingMode: 'user' }
+        });
+        videoEl.srcObject = cameraStream;
+        await videoEl.play();
+        loadScripts(videoEl, overlay);
+    } catch (err) {
+        overlay.querySelector('.overlay-text').textContent = 'Kamera xatosi: ' + err.message;
+    }
+}
+
+function loadScripts(videoEl, overlay) {
+    function loadScript(src, onload) {
+        const s = document.createElement('script');
+        s.src = src;
+        s.crossOrigin = 'anonymous';
+        s.onload = onload;
+        s.onerror = () => { overlay.querySelector('.overlay-text').textContent = 'CDN yuklanmadi'; };
+        document.head.appendChild(s);
+    }
+    loadScript(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js',
+        () => loadScript(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js',
+            () => initHands(videoEl, overlay)
+        )
+    );
+}
+
+function initHands(videoEl, overlay) {
+    const canvasEl = document.getElementById('cameraCanvas');
+    const ctx = canvasEl.getContext('2d');
+    const bar = document.getElementById('practiceBar');
+    let done = false;
+    let handTime = 0;
+    let lastTick = null;
+    let handSeen = false;
+
+    handsModel = new Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    handsModel.setOptions({
+        maxNumHands: 2,
+        modelComplexity: 0,
+        minDetectionConfidence: 0.3,
+        minTrackingConfidence: 0.3,
+    });
+
+    handsModel.onResults((results) => {
+        if (done) return;
+
+        canvasEl.width = videoEl.videoWidth || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
+        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+        const now = Date.now();
+        const delta = (lastTick && handSeen) ? Math.min(now - lastTick, 100) : 0;
+        lastTick = now;
+
+        const handDetected = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
+
+        if (handDetected) {
+            for (const hand of results.multiHandLandmarks) {
+                drawConnectors(ctx, hand, HAND_CONNECTIONS, { color: '#00ff88', lineWidth: 2 });
+                drawLandmarks(ctx, hand, { color: '#ffffff', lineWidth: 1, radius: 3 });
+            }
+            overlay.style.opacity = '0';
+            handSeen = true;
+            handTime += delta;
+        } else {
+            if (!handSeen) {
+                overlay.style.opacity = '1';
+                overlay.querySelector('.overlay-icon').textContent = ' ';
+                overlay.querySelector('.overlay-text').textContent = 'Imo-ishora qiling';
+            } else {
+                overlay.style.opacity = '0';
+                handTime += delta;
+            }
+        }
+
+        if (handSeen) {
+            const progress = Math.min(handTime / FILL_DURATION, 1);
+            const cycle = 1200;
+            const wave = Math.abs(Math.sin((handTime / cycle) * Math.PI));
+            bar.style.width = (wave * 100) + '%';
+
+            if (progress < 0.33) {
+                bar.style.background = 'linear-gradient(90deg, #dc2626, #ef4444, #dc2626)';
+            } else if (progress < 0.66) {
+                bar.style.background = 'linear-gradient(90deg, #ca8a04, #facc15, #ca8a04)';
+            } else {
+                bar.style.background = 'linear-gradient(90deg, #16a34a, #4ade80, #16a34a)';
+            }
+        } else {
+            bar.style.width = '0%';
+            bar.style.background = '';
+        }
+
+        if (handTime >= FILL_DURATION) {
+            done = true;
+            bar.style.width = '100%';
+            showSuccess(overlay);
+        }
+    });
+
+    async function processFrame() {
+        if (!cameraStream) return;
+        if (videoEl.readyState >= 2) {
+            await handsModel.send({ image: videoEl });
+        }
+        animFrame = requestAnimationFrame(processFrame);
+    }
+
+    processFrame();
+}
+
+function showSuccess(overlay) {
+    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+    overlay.style.opacity = '1';
+    overlay.style.background = 'rgba(22,163,74,0.85)';
+    overlay.querySelector('.overlay-icon').textContent = '🎉';
+    overlay.querySelector('.overlay-text').textContent = 'Barakalla!';
+
+    setTimeout(() => {
+        {% if not is_learned %}
+        markLearned({{ word.id }});
+        {% else %}
+        closeCameraOnly();
+        {% endif %}
+    }, 1500);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+
+<h1 class="wl-title">{{ category.name }} kategoriyasi</h1>
+
+<div class="wl-grid">
+    {% for word in words %}
+        <div class="wl-card">
+            <h3 class="wl-word">{{ word.word_text }}</h3>
+
+            <a href="{% url 'word_detail' word.id %}" class="wl-btn">
+                Batafsil
+            </a>
+        </div>
+    {% empty %}
+        <div class="wl-card">
+            <h3 class="wl-word">So‘z yo‘q</h3>
+            <p>Bu kategoriyada hozircha so‘z mavjud emas.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+
+/* TITLE */
+.wl-title {
+    font-size: 36px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* GRID (ASOSIY FIX) */
+.wl-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 24px;
+
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* CARD */
+.wl-card {
+    width: 100% !important;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+}
+
+/* WORD */
+.wl-word {
+    font-size: 26px;
+    margin-bottom: 16px;
+}
+
+/* BUTTON */
+.wl-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    text-decoration: none;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .wl-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .wl-title {
+        font-size: 28px;
+    }
+}
+
+</style>
+
+{% endblock %}

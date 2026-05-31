@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+
+{% block title %}Bosh sahifa{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-inner">
+        <div class="hero-badge">O'zbek imo-ishora tili</div>
+        <h1>Imo-ishora tilini<br>o'rgatuvchi platforma</h1>
+        <p>Video darslar va testlar orqali imo-ishora tilini o'rganing.<br>Har kim uchun — bepul va qulay.</p>
+        <div class="hero-btns">
+            <a href="{% url 'category_list' %}" class="btn">Boshlash →</a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}" class="btn btn-outline">Kirish</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+    <div class="stat-card">
+        <p class="stat-num">{{ words_count }}+</p>
+        <p class="stat-label">Imo-ishora so'zlari</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-num">{{ categories|length }}</p>
+        <p class="stat-label">Mavzu kategoriyalar</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-num">Video</p>
+        <p class="stat-label">Har bir so'z uchun</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-num">Bepul</p>
+        <p class="stat-label">To'liq bepul</p>
+    </div>
+</div>
+
+<!-- KATEGORIYALAR -->
+<div style="margin-top:56px;">
+    <div class="section-header">
+        <div>
+            <p class="section-label">Mavzular</p>
+            <h2 class="section-title" style="margin:0;">Kategoriyalar</h2>
+        </div>
+        <a href="{% url 'category_list' %}" class="see-all-btn">Barchasini ko'rish →</a>
+    </div>
+    <div class="home-cat-grid">
+        {% for category in categories %}
+        <a href="{% url 'word_list' category.id %}" class="home-cat-card">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description|default:"Imo-ishora so'zlari" }}</p>
+            <span class="home-cat-arrow">Ko'rish →</span>
+        </a>
+        {% empty %}
+        <div class="card"><p>Hozircha kategoriya yo'q.</p></div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- QANDAY ISHLAYDI -->
+<div style="margin-top:64px;">
+    <p class="section-label">Jarayon</p>
+    <h2 class="section-title">Qanday ishlaydi?</h2>
+    <div class="how-grid">
+        <div class="how-card">
+            <div class="how-step">1</div>
+            <h3>Kategoriya tanlang</h3>
+            <p>Oila, vaqt, tanishuv va boshqa mavzulardan o'zingizga kerakligini tanlang.</p>
+        </div>
+        <div class="how-card">
+            <div class="how-step">2</div>
+            <h3>Video orqali o'rganing</h3>
+            <p>Har bir so'zning imo-ishora videosini tomosha qiling va takrorlang.</p>
+        </div>
+        <div class="how-card">
+            <div class="how-step">3</div>
+            <h3>Bilimni tekshiring</h3>
+            <p>Test orqali o'rganganlaringizni mustahkamlang va natijangizni ko'ring.</p>
+        </div>
+    </div>
+</div>
+
+<!-- NIMA UCHUN -->
+<div style="margin-top:64px;">
+    <p class="section-label">Afzalliklar</p>
+    <h2 class="section-title">Nima uchun ImoIshora?</h2>
+    <div class="why-grid">
+        <div class="why-card">
+            <div class="why-icon-wrap"></div>
+            <h3>Video darslar</h3>
+            <p>Har bir imo-ishora so'zi uchun aniq va tushunarli video mavjud.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon-wrap"></div>
+            <h3>Test tizimi</h3>
+            <p>Videoni ko'rib to'g'ri so'zni toping — o'rganish qiziqarli bo'ladi.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon-wrap"></div>
+            <h3>Progress kuzatish</h3>
+            <p>Profilingizda qancha so'z o'rganganingizni real vaqtda kuzatish.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon-wrap"></div>
+            <h3>Tezkor qidiruv</h3>
+            <p>Istalgan so'zni bir zumda qidiring va videosini ko'ring.</p>
+        </div>
+    </div>
+</div>
+
+<!-- KIM UCHUN -->
+<div style="margin-top:64px;">
+    <p class="section-label">Maqsadli auditoriya</p>
+    <h2 class="section-title">Kim uchun?</h2>
+    <div class="for-grid">
+        <div class="for-card">
+            <div class="for-icon"></div>
+            <h3>Oila a'zolari</h3>
+            <p>Eshitish qobiliyati cheklangan yaqiningiz bilan muloqot qilishni o'rganmoqchimisiz?</p>
+        </div>
+        <div class="for-card">
+            <div class="for-icon"></div>
+            <h3>O'qituvchilar</h3>
+            <p>Maxsus ta'lim muassasalarida ishlayotgan yoki ishlashni rejalashtirgan mutaxassislar uchun.</p>
+        </div>
+        <div class="for-card">
+            <div class="for-icon"></div>
+            <h3>Ixtiyoriylar</h3>
+            <p>Jamiyatda eshitish qobiliyati cheklangan insonlarga yordam bermoqchi bo'lganlar uchun.</p>
+        </div>
+        <div class="for-card">
+            <div class="for-icon"></div>
+            <h3>Talabalar</h3>
+            <p>Imo-ishora tilini kasb sifatida o'rganmoqchi bo'lgan yoshlar uchun.</p>
+        </div>
+    </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-box" style="margin-top:64px; margin-bottom:16px;">
+    <h2>Bugun o'rganishni boshlang</h2>
+    <p>Ro'yxatdan o'ting va o'z progressingizni kuzating.</p>
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:24px; flex-wrap:wrap;">
+        <a href="{% url 'category_list' %}" class="btn">Kategoriyalarga o'tish →</a>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn btn-outline">Kirish</a>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* HERO */
+.hero {
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    padding: 64px 52px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1.08;
+    margin-bottom: 18px;
+}
+
+.hero-inner > p {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 460px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+.hero-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+}
+
+/* STATS */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px 16px;
+    text-align: center;
+    transition: border-color 0.15s;
+}
+
+.stat-card:hover { border-color: var(--btn-bg); }
+
+.stat-num {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+/* SECTION HEADER */
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.see-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.see-all-btn:hover {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-color: var(--btn-bg);
+}
+
+.section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+/* KATEGORIYALAR */
+.home-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.home-cat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.15s;
+    color: var(--text);
+}
+
+.home-cat-card:hover {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+}
+
+.home-cat-card h3 { font-size: 15px; font-weight: 700; }
+
+.home-cat-card p {
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+    line-height: 1.5;
+}
+
+.home-cat-card:hover p { color: rgba(255,255,255,0.6); }
+
+.home-cat-arrow {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+    color: var(--muted);
+}
+
+.home-cat-card:hover .home-cat-arrow { color: rgba(255,255,255,0.7); }
+
+/* QANDAY ISHLAYDI */
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.how-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 28px 24px;
+}
+
+.how-step {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.how-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.how-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* NIMA UCHUN */
+.why-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.why-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.why-icon-wrap {
+    font-size: 26px;
+    margin-bottom: 14px;
+    line-height: 1;
+}
+
+.why-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.why-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* KIM UCHUN */
+.for-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.for-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.for-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    line-height: 1;
+}
+
+.for-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.for-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* CTA */
+.cta-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 52px 40px;
+    text-align: center;
+}
+
+.cta-box h2 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+}
+
+.cta-box p { font-size: 15px; color: var(--muted); }
+
+@media (max-width: 768px) {
+    .hero { padding: 36px 24px; }
+    .hero h1 { font-size: 34px; letter-spacing: -1px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .how-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr 1fr; }
+    .for-grid { grid-template-columns: 1fr 1fr; }
+    .home-cat-grid { grid-template-columns: 1fr 1fr; }
+    .cta-box { padding: 36px 20px; }
+    .section-header { align-items: center; }
+}
+
+@media (max-width: 480px) {
+    .hero h1 { font-size: 26px; }
+    .why-grid { grid-template-columns: 1fr; }
+    .for-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+{% endblock %}

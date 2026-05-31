@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% block title %}Test — {{ category.name }}{% endblock %}
+
+{% block content %}
+
+{% if error %}
+<div class="quiz-error">
+    <p style="font-size:18px; margin-bottom:20px;">{{ error }}</p>
+    <a href="{% url 'word_list' category.id %}" class="btn">← Orqaga</a>
+</div>
+{% else %}
+
+<div class="quiz-wrap">
+
+    <div class="quiz-header">
+        <a href="{% url 'word_list' category.id %}" class="wl-back">← Orqaga</a>
+        <div class="quiz-progress-wrap">
+            <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="progressFill"></div>
+            </div>
+            <span class="quiz-counter" id="quizCounter">1 / ?</span>
+        </div>
+    </div>
+
+    <div class="quiz-card" id="quizCard">
+        <p class="quiz-label">Videodagi imo-ishorani toping:</p>
+        <div class="quiz-video-wrap" id="videoWrap"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+    </div>
+
+    <div class="quiz-result" id="quizResult" style="display:none;">
+        <h2 class="result-title" id="resultTitle"></h2>
+        <p class="result-sub" id="resultSub"></p>
+        <div class="result-btns">
+            <a href="{% url 'quiz' category.id %}" class="btn">Qayta urinish</a>
+            <a href="{% url 'category_list' %}" class="btn btn-outline">Kategoriyalar</a>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.quiz-wrap { max-width: 640px; margin: 0 auto; }
+
+.quiz-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.wl-back {
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+    color: var(--text);
+}
+.wl-back:hover { opacity: 0.7; }
+
+.quiz-progress-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quiz-progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--card-border);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.quiz-progress-fill {
+    height: 100%;
+    background: var(--btn-bg);
+    border-radius: 99px;
+    transition: width 0.4s;
+    width: 0%;
+}
+
+.quiz-counter {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.quiz-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 36px 28px;
+    text-align: center;
+}
+
+.quiz-label {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.quiz-video-wrap {
+    background: #000;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    max-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.quiz-video {
+    width: auto;
+    height: 300px;
+    display: block;
+}
+
+.quiz-fullscreen-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    background: rgba(0,0,0,0.55);
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    transition: background 0.15s;
+    z-index: 10;
+}
+
+.quiz-fullscreen-btn:hover {
+    background: rgba(0,0,0,0.8);
+}
+
+.quiz-no-video {
+    color: #666;
+    font-size: 48px;
+    padding: 40px;
+}
+
+.quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.quiz-opt {
+    padding: 16px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: var(--bg);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    font-family: inherit;
+}
+
+.quiz-opt:hover:not(:disabled) {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+}
+
+.quiz-opt.correct {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    color: white !important;
+}
+
+.quiz-opt.wrong {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: white !important;
+}
+
+.quiz-opt:disabled { cursor: default; }
+
+.quiz-result {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.result-title {
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.result-sub {
+    font-size: 17px;
+    color: var(--muted);
+    margin-bottom: 32px;
+}
+
+.result-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+}
+
+@media (max-width: 480px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .quiz-card { padding: 24px 16px; }
+    .result-title { font-size: 28px; }
+    .quiz-video { height: 200px; }
+}
+</style>
+
+<script>
+const questions = {{ questions_json|safe }};
+const categoryId = {{ category.id }};
+let current = 0;
+const answers = {};
+
+function openFullscreen() {
+    const video = document.getElementById('currentVideo');
+    if (video) {
+        if (video.requestFullscreen) video.requestFullscreen();
+        else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
+        else if (video.mozRequestFullScreen) video.mozRequestFullScreen();
+    }
+}
+
+function loadQuestion(index) {
+    const q = questions[index];
+    const total = questions.length;
+
+    document.getElementById('progressFill').style.width = ((index / total) * 100) + '%';
+    document.getElementById('quizCounter').textContent = (index + 1) + ' / ' + total;
+
+    const videoWrap = document.getElementById('videoWrap');
+    if (q.video_url) {
+        videoWrap.innerHTML = `
+            <video class="quiz-video" id="currentVideo" autoplay muted loop playsinline>
+                <source src="${q.video_url}" type="video/mp4">
+            </video>
+            <button class="quiz-fullscreen-btn" onclick="openFullscreen()">⛶</button>
+        `;
+    } else {
+        videoWrap.innerHTML = '<div class="quiz-no-video">🤷</div>';
+    }
+
+    const optWrap = document.getElementById('quizOptions');
+    optWrap.innerHTML = '';
+    q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = opt.text;
+        btn.dataset.id = opt.id;
+        btn.onclick = () => selectAnswer(btn, q, opt.id);
+        optWrap.appendChild(btn);
+    });
+}
+
+function selectAnswer(btn, q, selectedId) {
+    document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+    answers[q.answer_id] = selectedId;
+
+    if (selectedId === q.answer_id) {
+        btn.classList.add('correct');
+    } else {
+        btn.classList.add('wrong');
+        document.querySelectorAll('.quiz-opt').forEach(b => {
+            if (parseInt(b.dataset.id) === q.answer_id) b.classList.add('correct');
+        });
+    }
+
+    setTimeout(() => {
+        current++;
+        if (current < questions.length) {
+            loadQuestion(current);
+        } else {
+            submitResult();
+        }
+    }, 1000);
+}
+
+async function submitResult() {
+    document.getElementById('quizCard').style.display = 'none';
+    document.getElementById('quizResult').style.display = 'block';
+
+    const res = await fetch(`/quiz/${categoryId}/result/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+        },
+        body: JSON.stringify({ answers }),
+    });
+
+    const data = await res.json();
+    const percent = Math.round((data.correct / data.total) * 100);
+
+    document.getElementById('resultTitle').textContent = data.correct + ' / ' + data.total + " to'g'ri";
+    document.getElementById('resultSub').textContent = percent >= 70
+        ? 'Ajoyib natija! Davom eting!'
+        : percent >= 40
+        ? 'Yaxshi urinish! Yana mashq qiling.'
+        : "Ko'proq mashq kerak. Qayta urining!";
+}
+
+loadQuestion(0);
+</script>
+
+{% endif %}
+{% endblock %}

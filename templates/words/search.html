@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block title %}Qidiruv{% endblock %}
+
+{% block content %}
+<div class="search-page">
+
+    <div class="search-header">
+        <h1>Qidiruv</h1>
+        <form method="get" action="{% url 'search' %}">
+
+            <!-- SEARCH ROW -->
+            <div class="search-row">
+                <div class="search-input-wrap">
+                    <span class="search-icon"> </span>
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ query }}"
+                        placeholder="So'z qidiring..."
+                        class="search-input"
+                        autofocus
+                    >
+                    {% if query %}
+                    <a href="{% url 'search' %}{% if selected_category_id %}?category={{ selected_category_id }}{% endif %}" class="clear-btn">✕</a>
+                    {% endif %}
+                </div>
+
+                <!-- KATEGORIYA DROPDOWN -->
+                <div class="cat-dropdown-wrap">
+                    <button type="button" class="cat-dropdown-btn" onclick="toggleDropdown()">
+                        {{ selected_category.name|default:"Kategoriya" }}
+                        <span class="dd-arrow">▾</span>
+                    </button>
+                    <div class="cat-dropdown" id="catDropdown">
+                        <a href="?{% if query %}q={{ query }}{% endif %}"
+                           class="dd-item {% if not selected_category_id %}dd-active{% endif %}">
+                            Hammasi
+                        </a>
+                        {% for cat in categories %}
+                        <a href="?{% if query %}q={{ query }}&{% endif %}category={{ cat.id }}"
+                           class="dd-item {% if selected_category_id == cat.id|stringformat:'s' %}dd-active{% endif %}">
+                            {{ cat.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if selected_category_id %}
+                <input type="hidden" name="category" value="{{ selected_category_id }}">
+                {% endif %}
+
+                <button type="submit" class="search-btn">Qidirish</button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- NATIJALAR -->
+    {% if query or selected_category_id %}
+
+    <div class="results-meta">
+        {% if selected_category %}
+        <span class="meta-tag">{{ selected_category.name }} ✕
+            <a href="{% url 'search' %}{% if query %}?q={{ query }}{% endif %}" class="meta-remove"></a>
+        </span>
+        {% endif %}
+        {% if query %}"<em>{{ query }}</em>" — {% endif %}
+        <strong>{{ count }}</strong> ta natija
+    </div>
+
+    {% if results %}
+    <div class="results-grid">
+        {% for word in results %}
+        <a href="{% url 'word_detail' word.id %}" class="result-card">
+            {% if word.image %}
+            <img src="{{ word.image.url }}" alt="{{ word.word_text }}" class="result-img">
+            {% else %}
+            <div class="result-img-placeholder"></div>
+            {% endif %}
+            <div class="result-info">
+                <div class="result-word">{{ word.word_text }}</div>
+                <div class="result-cat">{{ word.category.name }}</div>
+            </div>
+            <span class="result-arrow">→</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="no-results">
+        <div style="font-size:48px; margin-bottom:14px;"> </div>
+        <h2>Hech narsa topilmadi</h2>
+        <p>
+            {% if query %}"{{ query }}"{% endif %}
+            {% if selected_category %}{{ selected_category.name }} kategoriyasida{% endif %}
+            so'z topilmadi.
+        </p>
+        <a href="{% url 'category_list' %}" class="browse-btn">Barcha so'zlarni ko'rish</a>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="search-empty">
+        <div style="font-size:52px; margin-bottom:16px;"></div>
+        <h2>So'z qidiring</h2>
+        <p>Kategoriya tanlang yoki so'z kiriting</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.search-page {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.search-header {
+    margin-bottom: 28px;
+}
+
+.search-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+}
+
+/* SEARCH ROW */
+.search-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    position: relative;
+}
+
+.search-input-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 12px 44px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+}
+
+.search-input:focus { border-color: var(--btn-bg); }
+
+.clear-btn {
+    position: absolute;
+    right: 14px;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+}
+
+.clear-btn:hover { color: var(--text); }
+
+/* DROPDOWN */
+.cat-dropdown-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.cat-dropdown-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    min-width: 140px;
+    justify-content: space-between;
+}
+
+.cat-dropdown-btn:hover { border-color: var(--btn-bg); }
+
+.dd-arrow {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.cat-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 100;
+    max-height: 280px;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    min-width: 180px;
+}
+
+.cat-dropdown.open { display: block; }
+
+.dd-item {
+    display: block;
+    padding: 11px 16px;
+    font-size: 14px;
+    color: var(--muted);
+    transition: background 0.1s, color 0.1s;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.dd-item:last-child { border-bottom: none; }
+
+.dd-item:hover {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.dd-item.dd-active {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-weight: 600;
+}
+
+/* SEARCH BTN */
+.search-btn {
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: none;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+    font-family: inherit;
+}
+
+.search-btn:hover { opacity: 0.85; }
+
+/* META */
+.results-meta {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    position: relative;
+}
+
+.meta-remove {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+}
+
+/* RESULTS */
+.results-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.result-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    transition: all 0.15s;
+    color: var(--text);
+}
+
+.result-card:hover {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-color: var(--btn-bg);
+    transform: translateX(4px);
+}
+
+.result-img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.result-img-placeholder {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: var(--bg);
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.result-info { flex: 1; }
+.result-word { font-size: 16px; font-weight: 700; }
+
+.result-cat {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.result-card:hover .result-cat { color: rgba(255,255,255,0.6); }
+.result-card:hover .result-arrow { color: rgba(255,255,255,0.7); }
+.result-arrow { font-size: 18px; color: var(--muted); }
+
+/* NO RESULTS */
+.no-results {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+}
+
+.no-results h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+    color: var(--text);
+}
+
+.browse-btn {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 11px 22px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* EMPTY */
+.search-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+}
+
+.search-empty h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+@media (max-width: 600px) {
+    .search-row { flex-wrap: wrap; }
+    .cat-dropdown-wrap { flex: 1; }
+    .search-btn { width: 100%; }
+    .search-header h1 { font-size: 26px; }
+}
+</style>
+
+<script>
+function toggleDropdown() {
+    document.getElementById('catDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+    const wrap = document.querySelector('.cat-dropdown-wrap');
+    if (!wrap.contains(e.target)) {
+        document.getElementById('catDropdown').classList.remove('open');
+    }
+});
+</script>
+
+{% endblock %}

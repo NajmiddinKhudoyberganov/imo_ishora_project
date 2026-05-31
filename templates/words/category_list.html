@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Kategoriyalar{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Barcha kategoriyalar</h1>
+
+<div class="grid">
+    {% for category in categories %}
+        <div class="card">
+            <h3>{{ category.name }}</h3>
+
+            {% if category.description %}
+                <p>{{ category.description }}</p>
+            {% endif %}
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+                <a href="{% url 'word_list' category.id %}" class="cat-btn cat-btn-primary">So'zlarni ko'rish</a>
+                <a href="{% url 'quiz' category.id %}" class="cat-btn cat-btn-secondary">Test</a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card">
+            <h3>Kategoriya yo'q</h3>
+            <p>Hozircha birorta kategoriya qo'shilmagan.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+.cat-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    font-family: inherit;
+}
+
+.cat-btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+}
+
+.cat-btn-primary:hover { opacity: 0.8; }
+
+.cat-btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--card-border);
+}
+
+.cat-btn-secondary:hover {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-color: var(--btn-bg);
+}
+</style>
+
+{% endblock %}
